@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APKVault • Android APKs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Poppins:wght@500;600&amp;display=swap');
+        
+        :root {
+            --primary: #10b981;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .logo-font {
+            font-family: 'Poppins', system_ui, sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .app-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .app-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .section-header {
+            font-size: 1.75rem;
+            line-height: 1.1;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .nav-active {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .apk-gradient {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .app-icon {
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        .stat-number {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .filter-btn {
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn.active {
+            background-color: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+
+        .modal {
+            animation: modalPop 0.2s ease forwards;
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .toast {
+            animation: toastSlide 0.3s ease forwards;
+        }
+
+        .android-green {
+            color: #10b981;
+        }
+
+        .app-grid {
+            scrollbar-width: thin;
+        }
+
+        .metric {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200">
+    <!-- Navbar -->
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-screen-2xl mx-auto">
+            <div class="px-8 py-4 flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center gap-x-3">
+                    <div class="w-11 h-11 apk-gradient rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                        <i class="fa-solid fa-mobile-alt text-white text-3xl"></i>
+                    </div>
+                    <div>
+                        <span class="logo-font text-3xl font-bold tracking-tighter">APK</span>
+                        <span class="logo-font text-3xl font-bold tracking-tighter text-emerald-400">Vault</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center gap-x-8 text-sm">
+                    <a href="#" onclick="document.getElementById('apps-section').scrollIntoView({ behavior: 'smooth' })" class="hover:text-emerald-400 transition-colors">Browse Apps</a>
+                    <a href="#" onclick="showCategories()" class="hover:text-emerald-400 transition-colors">Categories</a>
+                    <a href="#" onclick="showUploadModal()" class="hover:text-emerald-400 transition-colors">Submit APK</a>
+                </div>
+
+                <!-- Right side -->
+                <div class="flex items-center gap-x-4">
+                    <!-- Search Bar -->
+                    <div class="hidden md:block relative w-80">
+                        <input type="text" id="nav-search" 
+                               class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 transition-colors pl-10 pr-4 py-2.5 rounded-2xl text-sm placeholder:text-slate-400 focus:outline-none"
+                               placeholder="Search apps...">
+                        <i class="fa-solid fa-search absolute left-4 top-3.5 text-slate-400"></i>
+                    </div>
+
+                    <!-- User -->
+                    <div class="flex items-center gap-x-2 cursor-pointer" onclick="showProfileModal()">
+                        <div class="w-9 h-9 bg-slate-700 rounded-full overflow-hidden ring-2 ring-slate-700">
+                            <img src="https://i.pravatar.cc/36?img=12" alt="User avatar" class="w-full h-full object-cover">
+                        </div>
+                        <div class="hidden lg:block">
+                            <div class="text-sm font-medium">Nadan</div>
+                            <div class="text-[10px] text-emerald-400 -mt-0.5">Pro Member</div>
+                        </div>
+                    </div>
+
+                    <!-- Mobile menu -->
+                    <button class="md:hidden w-10 h-10 flex items-center justify-center text-slate-400 hover:text-white" onclick="toggleMobileMenu()">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="max-w-screen-2xl mx-auto px-8 pt-12 pb-10">
+        <div class="grid md:grid-cols-12 gap-8 items-center">
+            <div class="md:col-span-7">
+                <div class="inline-flex items-center gap-x-2 bg-slate-900 border border-slate-700 rounded-3xl px-4 py-1.5 mb-6">
+                    <div class="flex -space-x-1">
+                        <div class="w-5 h-5 bg-emerald-400 rounded-full ring-2 ring-slate-900"></div>
+                        <div class="w-5 h-5 bg-emerald-500 rounded-full ring-2 ring-slate-900"></div>
+                        <div class="w-5 h-5 bg-emerald-600 rounded-full ring-2 ring-slate-900"></div>
+                    </div>
+                    <span class="text-xs font-semibold tracking-wider text-emerald-400">TRUSTED BY 2.4M+ USERS</span>
+                </div>
+                
+                <h1 class="text-6xl md:text-7xl font-bold tracking-tighter leading-none">
+                    Download<br>Android APKs.<br>
+                    <span class="text-emerald-400">Instantly.</span>
+                </h1>
+                
+                <p class="mt-5 max-w-md text-lg text-slate-300">
+                    The fastest way to get the latest Android apps. 
+                    Safe, verified, and always up to date.
+                </p>
+                
+                <div class="flex items-center gap-x-4 mt-8">
+                    <button onclick="document.getElementById('apps-section').scrollIntoView({ behavior: 'smooth' })" 
+                            class="px-8 py-3.5 bg-emerald-500 hover:bg-emerald-600 transition-all active:scale-[0.985] text-white font-semibold rounded-2xl flex items-center gap-x-2 shadow-lg shadow-emerald-500/30">
+                        <span>Browse All Apps</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    
+                    <button onclick="showUploadModal()" 
+                            class="px-6 py-3.5 border border-slate-600 hover:bg-slate-800 transition-colors font-medium rounded-2xl flex items-center gap-x-2">
+                        <i class="fa-solid fa-upload mr-1"></i>
+                        <span>Submit APK</span>
+                    </button>
+                </div>
+                
+                <div class="flex items-center gap-x-6 mt-8 text-sm">
+                    <div class="flex items-center gap-x-2">
+                        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                        <span class="text-slate-400">100% Verified</span>
+                    </div>
+                    <div class="flex items-center gap-x-2">
+                        <i class="fa-solid fa-sync text-emerald-400"></i>
+                        <span class="text-slate-400">Daily updates</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hero Stats -->
+            <div class="md:col-span-5">
+                <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6">
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <div class="text-3xl font-bold stat-number">184k</div>
+                            <div class="text-xs text-slate-400 mt-0.5">APKs Available</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl font-bold stat-number">48.2m</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Downloads Today</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl font-bold stat-number">4.9</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Average Rating</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="border-y border-slate-800 bg-slate-900/50">
+        <div class="max-w-screen-2xl mx-auto px-8 py-4">
+            <div class="flex flex-wrap items-center justify-between gap-y-3 text-sm">
+                <div class="flex items-center gap-x-8">
+                    <div class="flex items-center gap-x-2">
+                        <span class="font-semibold">2.4m</span> 
+                        <span class="text-slate-400">apps downloaded this month</span>
+                    </div>
+                </div>
+                <div class="text-emerald-400 text-xs flex items-center gap-x-1.5 font-medium">
+                    <i class="fa-solid fa-check-circle"></i> 
+                    <span>ALL APKs SCANNED FOR MALWARE</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Apps Section -->
+    <div id="apps-section" class="max-w-screen-2xl mx-auto px-8 pt-10 pb-16">
+        <!-- Filters -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-y-4 mb-8">
+            <div>
+                <h2 class="section-header">Discover Apps</h2>
+                <p class="text-slate-400 mt-1">Browse our collection of verified Android applications</p>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row gap-3">
+                <!-- Search -->
+                <div class="relative w-full sm:w-72">
+                    <input type="text" id="search-input" 
+                           class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 pl-10 py-2.5 rounded-2xl text-sm placeholder:text-slate-400 focus:outline-none"
+                           placeholder="Search by name or developer...">
+                    <i class="fa-solid fa-search absolute left-4 top-3 text-slate-400"></i>
+                </div>
+                
+                <!-- Sort -->
+                <select id="sort-select" onchange="filterAndRenderApps()"
+                        class="bg-slate-900 border border-slate-700 text-sm rounded-2xl px-4 py-2.5 focus:outline-none focus:border-emerald-500">
+                    <option value="popular">Most Popular</option>
+                    <option value="rating">Highest Rated</option>
+                    <option value="newest">Newest First</option>
+                    <option value="size">Smallest Size</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="flex flex-wrap gap-2 mb-8" id="category-filters">
+            <!-- Populated by JS -->
+        </div>
+
+        <!-- Apps Grid -->
+        <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-5">
+            <!-- Populated dynamically by JavaScript -->
+        </div>
+        
+        <div id="no-results" class="hidden text-center py-12">
+            <i class="fa-solid fa-search text-4xl text-slate-600 mb-3"></i>
+            <p class="text-lg font-medium">No apps found</p>
+            <p class="text-slate-400 text-sm">Try adjusting your search or filters</p>
+        </div>
+    </div>
+
+    <!-- Categories Quick View -->
+    <div class="max-w-screen-2xl mx-auto px-8 pb-16">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="font-semibold text-xl">Popular Categories</h3>
+            <button onclick="showCategories()" class="text-emerald-400 hover:text-emerald-300 text-sm flex items-center gap-x-1">
+                View all <i class="fa-solid fa-chevron-right text-xs ml-1"></i>
+            </button>
+        </div>
+        
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
+            <div onclick="filterByCategory('Social')" class="group cursor-pointer bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-600 transition-all rounded-2xl p-4 flex items-center gap-x-3">
+                <div class="w-9 h-9 bg-pink-500/10 text-pink-400 rounded-xl flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
+                <div>
+                    <div class="font-semibold">Social</div>
+                    <div class="text-xs text-slate-400">42.8k apps</div>
+                </div>
+            </div>
+            <div onclick="filterByCategory('Games')" class="group cursor-pointer bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-600 transition-all rounded-2xl p-4 flex items-center gap-x-3">
+                <div class="w-9 h-9 bg-orange-500/10 text-orange-400 rounded-xl flex items-center justify-center"><i class="fa-solid fa-gamepad"></i></div>
+                <div>
+                    <div class="font-semibold">Games</div>
+                    <div class="text-xs text-slate-400">31.4k apps</div>
+                </div>
+            </div>
+            <div onclick="filterByCategory('Productivity')" class="group cursor-pointer bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-600 transition-all rounded-2xl p-4 flex items-center gap-x-3">
+                <div class="w-9 h-9 bg-blue-500/10 text-blue-400 rounded-xl flex items-center justify-center"><i class="fa-solid fa-briefcase"></i></div>
+                <div>
+                    <div class="font-semibold">Productivity</div>
+                    <div class="text-xs text-slate-400">18.9k apps</div>
+                </div>
+            </div>
+            <div onclick="filterByCategory('Entertainment')" class="group cursor-pointer bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-600 transition-all rounded-2xl p-4 flex items-center gap-x-3">
+                <div class="w-9 h-9 bg-purple-500/10 text-purple-400 rounded-xl flex items-center justify-center"><i class="fa-solid fa-film"></i></div>
+                <div>
+                    <div class="font-semibold">Entertainment</div>
+                    <div class="text-xs text-slate-400">27.1k apps</div>
+                </div>
+            </div>
+            <div onclick="filterByCategory('Music')" class="group cursor-pointer bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-600 transition-all rounded-2xl p-4 flex items-center gap-x-3">
+                <div class="w-9 h-9 bg-violet-500/10 text-violet-400 rounded-xl flex items-center justify-center"><i class="fa-solid fa-music"></i></div>
+                <div>
+                    <div class="font-semibold">Music</div>
+                    <div class="text-xs text-slate-400">9.3k apps</div>
+                </div>
+            </div>
+            <div onclick="filterByCategory('Tools')" class="group cursor-pointer bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-600 transition-all rounded-2xl p-4 flex items-center gap-x-3">
+                <div class="w-9 h-9 bg-teal-500/10 text-teal-400 rounded-xl flex items-center justify-center"><i class="fa-solid fa-tools"></i></div>
+                <div>
+                    <div class="font-semibold">Tools</div>
+                    <div class="text-xs text-slate-400">35.6k apps</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trust / Features -->
+    <div class="bg-slate-900 border-t border-slate-800">
+        <div class="max-w-screen-2xl mx-auto px-8 py-12">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="flex gap-4">
+                    <div class="w-12 h-12 flex-shrink-0 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved text-2xl"></i>
+                    </div>
+                    <div>
+                        <div class="font-semibold">Verified &amp; Secure</div>
+                        <p class="text-sm text-slate-400 mt-1">Every APK is scanned for viruses and malware before being listed.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <div class="w-12 h-12 flex-shrink-0 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-bolt-lightning text-2xl"></i>
+                    </div>
+                    <div>
+                        <div class="font-semibold">Lightning Fast Downloads</div>
+                        <p class="text-sm text-slate-400 mt-1">High-speed CDN delivery. Get your apps in seconds, not minutes.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <div class="w-12 h-12 flex-shrink-0 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-sync text-2xl"></i>
+                    </div>
+                    <div>
+                        <div class="font-semibold">Always Up to Date</div>
+                        <p class="text-sm text-slate-400 mt-1">We update apps within minutes of new releases from developers.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800">
+        <div class="max-w-screen-2xl mx-auto px-8 py-8 text-sm">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-y-4">
+                <div class="text-slate-400">
+                    © 2026 APKVault. For demonstration purposes only.
+                </div>
+                <div class="flex items-center gap-x-6 text-xs">
+                    <a href="#" class="hover:text-emerald-400">Terms</a>
+                    <a href="#" class="hover:text-emerald-400">Privacy</a>
+                    <a href="#" class="hover:text-emerald-400">Safety</a>
+                    <a href="#" class="hover:text-emerald-400">Report APK</a>
+                </div>
+                <div class="text-emerald-400 text-xs flex items-center gap-x-1">
+                    <i class="fa-solid fa-globe"></i>
+                    <span>Available worldwide</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- App Detail Modal -->
+    <div id="app-modal" onclick="if (event.target.id === 'app-modal') hideAppModal()" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-lg overflow-hidden modal">
+            <!-- Modal Header -->
+            <div class="px-6 pt-6 pb-4 flex items-start justify-between">
+                <div class="flex items-center gap-x-4" id="modal-app-icon-container">
+                    <!-- Populated by JS -->
+                </div>
+                <button onclick="hideAppModal()" class="text-slate-400 hover:text-white w-9 h-9 flex items-center justify-center">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="px-6">
+                <div id="modal-app-name" class="text-3xl font-bold tracking-tight"></div>
+                <div id="modal-app-developer" class="text-emerald-400 font-medium"></div>
+                
+                <!-- Rating + Stats -->
+                <div class="flex items-center gap-x-4 mt-3">
+                    <div class="flex items-center" id="modal-rating">
+                        <!-- Stars populated by JS -->
+                    </div>
+                    <div class="text-sm text-slate-400" id="modal-downloads"></div>
+                </div>
+                
+                <div class="mt-5 flex gap-2 text-xs">
+                    <div class="bg-slate-800 px-3 py-1 rounded-full flex items-center gap-x-1.5">
+                        <i class="fa-solid fa-download text-emerald-400"></i>
+                        <span id="modal-size"></span>
+                    </div>
+                    <div class="bg-slate-800 px-3 py-1 rounded-full flex items-center gap-x-1.5">
+                        <i class="fa-solid fa-tag text-emerald-400"></i>
+                        <span id="modal-version"></span>
+                    </div>
+                    <div class="bg-slate-800 px-3 py-1 rounded-full" id="modal-category-badge"></div>
+                </div>
+                
+                <div class="mt-6">
+                    <div class="text-sm font-semibold mb-2">Description</div>
+                    <p id="modal-description" class="text-slate-300 text-[15px] leading-relaxed"></p>
+                </div>
+            </div>
+            
+            <div class="px-6 py-6 mt-2 border-t border-slate-700 bg-slate-950/60 flex items-center gap-x-3">
+                <button onclick="downloadCurrentApp()" 
+                        class="flex-1 bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 transition-colors py-3.5 rounded-2xl font-semibold flex items-center justify-center gap-x-2 text-base">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Download APK</span>
+                </button>
+                
+                <button onclick="hideAppModal()" 
+                        class="px-5 py-3.5 border border-slate-600 hover:bg-slate-800 transition-colors rounded-2xl font-medium text-sm">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[200] flex flex-col gap-y-2"></div>
+
+    <script>
+        // Tailwind script
+        function initializeTailwind() {
+            document.documentElement.style.setProperty('--accent', '#10b981');
+        }
+
+        // Sample Apps Data
+        let apps = [
+            {
+                id: 1,
+                name: "WhatsApp",
+                developer: "Meta",
+                category: "Social",
+                rating: 4.8,
+                size: "52.4 MB",
+                version: "2.25.1.78",
+                description: "Simple. Secure. Reliable messaging and calling for free*, available all over the world.",
+                icon: "💬",
+                iconColor: "bg-emerald-500",
+                downloads: "500M+",
+                lastUpdated: "2 days ago"
+            },
+            {
+                id: 2,
+                name: "Telegram",
+                developer: "Telegram FZ-LLC",
+                category: "Social",
+                rating: 4.7,
+                size: "38.9 MB",
+                version: "10.8.4",
+                description: "Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.",
+                icon: "✈️",
+                iconColor: "bg-sky-500",
+                downloads: "200M+",
+                lastUpdated: "1 week ago"
+            },
+            {
+                id: 3,
+                name: "Instagram",
+                developer: "Meta",
+                category: "Social",
+                rating: 4.5,
+                size: "67.3 MB",
+                version: "312.0.0.35.118",
+                description: "Create & share photos, stories, reels and videos with friends & family.",
+                icon: "📷",
+                iconColor: "bg-pink-500",
+                downloads: "1B+",
+                lastUpdated: "Yesterday"
+            },
+            {
+                id: 4,
+                name: "Spotify",
+                developer: "Spotify AB",
+                category: "Music",
+                rating: 4.6,
+                size: "41.2 MB",
+                version: "8.9.42.562",
+                description: "Listen to music, podcasts, and audiobooks. Discover new artists and create playlists.",
+                icon: "🎵",
+                iconColor: "bg-green-600",
+                downloads: "500M+",
+                lastUpdated: "4 days ago"
+            },
+            {
+                id: 5,
+                name: "YouTube",
+                developer: "Google LLC",
+                category: "Entertainment",
+                rating: 4.4,
+                size: "89.7 MB",
+                version: "19.09.37",
+                description: "Watch videos and shows, subscribe to channels, and create your own content.",
+                icon: "▶️",
+                iconColor: "bg-red-500",
+                downloads: "1B+",
+                lastUpdated: "Today"
+            },
+            {
+                id: 6,
+                name: "PUBG Mobile",
+                developer: "KRAFTON, Inc.",
+                category: "Games",
+                rating: 4.3,
+                size: "1.2 GB",
+                version: "3.3.0",
+                description: "The original battle royale. 100 players. 10-minute matches. Winner takes all.",
+                icon: "🎮",
+                iconColor: "bg-orange-500",
+                downloads: "100M+",
+                lastUpdated: "3 days ago"
+            },
+            {
+                id: 7,
+                name: "CapCut",
+                developer: "ByteDance",
+                category: "Entertainment",
+                rating: 4.9,
+                size: "156 MB",
+                version: "11.5.0",
+                description: "All-in-one video editor. Create stunning videos with effects, music, and templates.",
+                icon: "🎬",
+                iconColor: "bg-purple-500",
+                downloads: "300M+",
+                lastUpdated: "1 day ago"
+            },
+            {
+                id: 8,
+                name: "Microsoft 365",
+                developer: "Microsoft Corporation",
+                category: "Productivity",
+                rating: 4.5,
+                size: "124 MB",
+                version: "16.0.18226",
+                description: "Word, Excel, PowerPoint, Outlook and more. Work anywhere, anytime.",
+                icon: "📊",
+                iconColor: "bg-blue-600",
+                downloads: "100M+",
+                lastUpdated: "2 weeks ago"
+            },
+            {
+                id: 9,
+                name: "Chrome",
+                developer: "Google LLC",
+                category: "Tools",
+                rating: 4.7,
+                size: "112 MB",
+                version: "131.0.6778.85",
+                description: "Fast, secure, and easy to use web browser. Sync across all your devices.",
+                icon: "🌐",
+                iconColor: "bg-yellow-500",
+                downloads: "1B+",
+                lastUpdated: "5 days ago"
+            },
+            {
+                id: 10,
+                name: "TikTok",
+                developer: "ByteDance",
+                category: "Social",
+                rating: 4.2,
+                size: "78.5 MB",
+                version: "34.9.3",
+                description: "Make your day with trending videos, live streams, and creative effects.",
+                icon: "🎤",
+                iconColor: "bg-black",
+                downloads: "500M+",
+                lastUpdated: "Today"
+            },
+            {
+                id: 11,
+                name: "Gmail",
+                developer: "Google LLC",
+                category: "Communication",
+                rating: 4.6,
+                size: "29.8 MB",
+                version: "2025.01.12",
+                description: "Secure email by Google. Organize your inbox and stay productive on the go.",
+                icon: "✉️",
+                iconColor: "bg-red-600",
+                downloads: "1B+",
+                lastUpdated: "1 week ago"
+            },
+            {
+                id: 12,
+                name: "Notion",
+                developer: "Notion Labs",
+                category: "Productivity",
+                rating: 4.8,
+                size: "67.1 MB",
+                version: "2.41",
+                description: "All-in-one workspace. Notes, tasks, wikis, and databases in one powerful app.",
+                icon: "📝",
+                iconColor: "bg-gray-700",
+                downloads: "50M+",
+                lastUpdated: "6 days ago"
+            }
+        ];
+
+        let currentFilter = 'all';
+        let currentApp = null;
+
+        // Initialize everything
+        function init() {
+            initializeTailwind();
+            renderCategoryFilters();
+            renderApps(apps);
+            
+            // Search functionality
+            const searchInput = document.getElementById('search-input');
+            const navSearch = document.getElementById('nav-search');
+            
+            searchInput.addEventListener('input', filterAndRenderApps);
+            navSearch.addEventListener('input', function() {
+                searchInput.value = this.value;
+                filterAndRenderApps();
+            });
+            
+            // Sort functionality
+            document.getElementById('sort-select').addEventListener('change', filterAndRenderApps);
+            
+            // Keyboard support
+            document.addEventListener('keydown', function(e) {
+                if (e.key === "/" && document.activeElement.tagName === "BODY") {
+                    e.preventDefault();
+                    searchInput.focus();
+                }
+            });
+            
+            // Show welcome toast once
+            setTimeout(() => {
+                // Uncomment if you want a welcome toast
+                // showToast("Welcome to APKVault! All downloads are simulated.", "info");
+            }, 2500);
+        }
+
+        // Render category filter buttons
+        function renderCategoryFilters() {
+            const container = document.getElementById('category-filters');
+            const categories = ['all', ...new Set(apps.map(app => app.category))];
+            
+            container.innerHTML = '';
+            
+            categories.forEach(category => {
+                const btn = document.createElement('button');
+                btn.className = `filter-btn px-5 py-1.5 text-sm font-medium rounded-2xl border transition-all ${category === 'all' ? 'active bg-emerald-500 border-emerald-500 text-white' : 'bg-slate-900 border-slate-700 hover:border-slate-600'}`;
+                
+                btn.innerHTML = category === 'all' ? 'All Apps' : category;
+                
+                btn.onclick = () => {
+                    // Update active state
+                    document.querySelectorAll('#category-filters button').forEach(b => b.classList.remove('active', 'bg-emerald-500', 'border-emerald-500', 'text-white'));
+                    btn.classList.add('active', 'bg-emerald-500', 'border-emerald-500', 'text-white');
+                    
+                    currentFilter = category;
+                    filterAndRenderApps();
+                };
+                
+                container.appendChild(btn);
+            });
+        }
+
+        // Main render function for apps grid
+        function renderApps(filteredApps) {
+            const grid = document.getElementById('apps-grid');
+            const noResults = document.getElementById('no-results');
+            grid.innerHTML = '';
+            
+            if (filteredApps.length === 0) {
+                noResults.classList.remove('hidden');
+                return;
+            } else {
+                noResults.classList.add('hidden');
+            }
+            
+            filteredApps.forEach(app => {
+                const cardHTML = `
+                    <div onclick="showAppModal(${app.id})" class="app-card bg-slate-900 border border-slate-700 hover:border-emerald-600/70 rounded-3xl overflow-hidden cursor-pointer group">
+                        <!-- Card Header -->
+                        <div class="p-5 pb-3">
+                            <div class="flex items-start justify-between">
+                                <!-- Icon -->
+                                <div class="${app.iconColor} w-16 h-16 rounded-2xl flex items-center justify-center text-white text-4xl shadow-inner">
+                                    ${app.icon}
+                                </div>
+                                
+                                <!-- Rating badge -->
+                                <div class="flex items-center bg-slate-800 text-emerald-400 text-xs font-bold px-2.5 h-7 rounded-2xl">
+                                    <i class="fa-solid fa-star mr-1 text-[10px]"></i>
+                                    <span>${app.rating}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <div class="font-bold text-xl tracking-tight pr-2 group-hover:text-emerald-400 transition-colors">${app.name}</div>
+                                <div class="text-emerald-400 text-sm font-medium">${app.developer}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="px-5 pb-4">
+                            <div class="flex items-center justify-between text-xs">
+                                <div>
+                                    <span class="text-slate-400">Size</span><br>
+                                    <span class="font-semibold">${app.size}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-slate-400">Version</span><br>
+                                    <span class="font-mono text-xs">${app.version.split('.')[0]}.${app.version.split('.')[1]}</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Download button -->
+                            <button onclick="event.stopImmediatePropagation(); downloadAPK(${app.id}, event)" 
+                                    class="mt-5 w-full py-2.5 text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 transition-all rounded-2xl flex items-center justify-center gap-x-2">
+                                <i class="fa-solid fa-download"></i>
+                                <span>Download</span>
+                            </button>
+                        </div>
+                        
+                        <div class="px-5 py-3 bg-slate-950/70 flex items-center justify-between text-[10px] border-t border-slate-700">
+                            <div class="flex items-center text-emerald-400">
+                                <i class="fa-solid fa-globe mr-1.5 text-xs"></i>
+                                <span class="font-medium">${app.downloads}</span>
+                            </div>
+                            <div class="text-emerald-400/70 text-[10px]">
+                                <i class="fa-solid fa-check-circle mr-1"></i> Verified
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += cardHTML;
+            });
+        }
+
+        // Filter and sort apps
+        function filterAndRenderApps() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
+            const sortMode = document.getElementById('sort-select').value;
+            
+            let filtered = apps;
+            
+            // Category filter
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(app => app.category === currentFilter);
+            }
+            
+            // Search filter
+            if (searchTerm !== '') {
+                filtered = filtered.filter(app => 
+                    app.name.toLowerCase().includes(searchTerm) || 
+                    app.developer.toLowerCase().includes(searchTerm) ||
+                    app.description.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // Sorting
+            if (sortMode === 'popular') {
+                filtered.sort((a, b) => {
+                    const getNum = str => parseFloat(str) || 0;
+                    return getNum(b.downloads) - getNum(a.downloads);
+                });
+            } else if (sortMode === 'rating') {
+                filtered.sort((a, b) => b.rating - a.rating);
+            } else if (sortMode === 'newest') {
+                // Fake sort by lastUpdated (simulated)
+                const order = { "Today": 5, "Yesterday": 4, "1 day ago": 4, "2 days ago": 3, "3 days ago": 2, "4 days ago": 2, "5 days ago": 1, "6 days ago": 1, "1 week ago": 0, "2 weeks ago": -1 };
+                filtered.sort((a, b) => (order[b.lastUpdated] || 0) - (order[a.lastUpdated] || 0));
+            } else if (sortMode === 'size') {
+                filtered.sort((a, b) => {
+                    const getMB = size => parseFloat(size);
+                    return getMB(a.size) - getMB(b.size);
+                });
+            }
+            
+            renderApps(filtered);
+        }
+
+        function filterByCategory(category) {
+            currentFilter = category;
+            
+            // Update active button
+            document.querySelectorAll('#category-filters button').forEach(btn => {
+                btn.classList.remove('active', 'bg-emerald-500', 'border-emerald-500', 'text-white');
+                if ((category === 'all' && btn.innerText === 'All Apps') || btn.innerText === category) {
+                    btn.classList.add('active', 'bg-emerald-500', 'border-emerald-500', 'text-white');
+                }
+            });
+            
+            // Clear search
+            document.getElementById('search-input').value = '';
+            document.getElementById('nav-search').value = '';
+            
+            filterAndRenderApps();
+            
+            // Scroll to apps
+            document.getElementById('apps-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Show app detail modal
+        function showAppModal(appId) {
+            currentApp = apps.find(a => a.id === appId);
+            if (!currentApp) return;
+            
+            // Fill modal content
+            document.getElementById('modal-app-name').innerText = currentApp.name;
+            document.getElementById('modal-app-developer').innerText = currentApp.developer;
+            document.getElementById('modal-description').innerText = currentApp.description;
+            document.getElementById('modal-size').innerHTML = `<span class="font-mono">${currentApp.size}</span>`;
+            document.getElementById('modal-version').innerHTML = `v${currentApp.version}`;
+            document.getElementById('modal-downloads').innerHTML = `${currentApp.downloads} downloads`;
+            
+            // Category badge
+            const catBadge = document.getElementById('modal-category-badge');
+            catBadge.innerHTML = `<span class="px-3 py-1 text-xs font-medium">${currentApp.category}</span>`;
+            catBadge.className = `bg-slate-800 px-3 py-1 rounded-full text-xs`;
+            
+            // Icon
+            const iconContainer = document.getElementById('modal-app-icon-container');
+            iconContainer.innerHTML = `
+                <div class="${currentApp.iconColor} w-20 h-20 rounded-3xl flex-shrink-0 flex items-center justify-center text-white text-5xl shadow-lg">
+                    ${currentApp.icon}
+                </div>
+            `;
+            
+            // Rating stars
+            const ratingContainer = document.getElementById('modal-rating');
+            let starsHTML = '';
+            const fullStars = Math.floor(currentApp.rating);
+            const hasHalf = currentApp.rating % 1 !== 0;
+            
+            for (let i = 0; i < fullStars; i++) {
+                starsHTML += `<i class="fa-solid fa-star text-emerald-400"></i>`;
+            }
+            if (hasHalf) {
+                starsHTML += `<i class="fa-solid fa-star-half-stroke text-emerald-400"></i>`;
+            }
+            starsHTML += `<span class="ml-2 font-bold text-lg">${currentApp.rating}</span>`;
+            ratingContainer.innerHTML = starsHTML;
+            
+            // Show modal
+            document.getElementById('app-modal').classList.remove('hidden');
+            document.getElementById('app-modal').classList.add('flex');
+        }
+
+        function hideAppModal() {
+            const modal = document.getElementById('app-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        // Download APK from grid
+        function downloadAPK(appId, event) {
+            if (event) event.stopImmediatePropagation();
+            
+            const app = apps.find(a => a.id === appId);
+            if (!app) return;
+            
+            performDownload(app);
+        }
+
+        // Download from modal
+        function downloadCurrentApp() {
+            if (!currentApp) return;
+            performDownload(currentApp);
+            hideAppModal();
+        }
+
+        // Actual download logic (creates fake APK)
+        function performDownload(app) {
+            const filename = `${app.name.toLowerCase().replace(/\s+/g, '-')}-v${app.version}.apk`;
+            
+            // Create a realistic looking fake APK content
+            const content = `APK Vault Demo Package
+App: ${app.name}
+Developer: ${app.developer}
+Version: ${app.version}
+Size: ${app.size}
+Category: ${app.category}
+
+This is a DEMO APK file generated by APKVault.
+It does not contain any real application code.
+
+For demonstration and educational purposes only.
+Please download real apps from Google Play Store.
+
+Generated on: ${new Date().toLocaleString()}`;
+            
+            const blob = new Blob([content], { type: 'application/vnd.android.package-archive' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            // Success feedback
+            showToast(`Downloading ${app.name}...`, 'success');
+            
+            // Fake progress toast after a moment
+            setTimeout(() => {
+                showToast(`${app.name} APK downloaded successfully!`, 'success');
+            }, 1800);
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            
+            const toast = document.createElement('div');
+            toast.className = `toast flex items-center gap-x-3 px-5 py-3.5 rounded-2xl shadow-xl text-sm max-w-xs ${type === 'success' ? 'bg-emerald-600' : type === 'info' ? 'bg-slate-700' : 'bg-red-600'}`;
+            
+            let icon = '';
+            if (type === 'success') icon = `<i class="fa-solid fa-check-circle text-lg"></i>`;
+            else if (type === 'info') icon = `<i class="fa-solid fa-info-circle text-lg"></i>`;
+            
+            toast.innerHTML = `
+                <div class="flex items-center gap-x-3">
+                    ${icon}
+                    <span class="font-medium">${message}</span>
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.transition = 'all 0.3s ease';
+                toast.style.opacity = '0';
+                setTimeout(() => {
+                    toast.remove();
+                }, 200);
+            }, 3200);
+        }
+
+        // Show categories modal
+        function showCategories() {
+            const categories = [...new Set(apps.map(app => app.category))];
+            
+            let html = `<div class="fixed inset-0 bg-black/70 flex items-center justify-center z-[100] p-4" onclick="this.remove()">
+                <div onclick="event.stopImmediatePropagation()" class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-6 modal">
+                    <div class="flex justify-between items-center mb-5">
+                        <div>
+                            <div class="font-bold text-2xl">Categories</div>
+                            <div class="text-emerald-400 text-sm">Explore by category</div>
+                        </div>
+                        <button onclick="event.target.closest('.fixed').remove()" class="text-2xl leading-none text-slate-400 hover:text-white">×</button>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">`;
+            
+            categories.forEach(cat => {
+                const count = apps.filter(a => a.category === cat).length;
+                html += `
+                    <div onclick="filterByCategory('${cat}'); event.target.closest('.fixed').remove();" 
+                         class="cursor-pointer bg-slate-800 hover:bg-emerald-900/30 transition-colors border border-slate-700 hover:border-emerald-600 px-4 py-4 rounded-2xl flex justify-between items-center">
+                        <div>
+                            <div class="font-semibold">${cat}</div>
+                            <div class="text-xs text-emerald-400">${count} apps</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-emerald-400"></i>
+                    </div>`;
+            });
+            
+            html += `</div></div></div>`;
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+
+        // Fake upload modal
+        function showUploadModal() {
+            const modalHTML = `
+                <div class="fixed inset-0 bg-black/70 flex items-center justify-center z-[100] p-4" onclick="this.remove()">
+                    <div onclick="event.stopImmediatePropagation()" class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md modal overflow-hidden">
+                        <div class="px-6 pt-6 pb-4">
+                            <div class="flex justify-between">
+                                <div>
+                                    <div class="font-bold text-2xl">Submit Your APK</div>
+                                    <p class="text-sm text-slate-400">Share your app with the community</p>
+                                </div>
+                                <button onclick="event.target.closest('.fixed').remove()" class="text-slate-400 hover:text-white text-3xl leading-none">×</button>
+                            </div>
+                            
+                            <div class="mt-6 space-y-5">
+                                <div>
+                                    <label class="text-xs font-semibold tracking-wider text-emerald-400">APP NAME</label>
+                                    <input type="text" value="My Awesome App" class="mt-1 w-full bg-slate-800 border border-slate-600 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500">
+                                </div>
+                                
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="text-xs font-semibold tracking-wider text-emerald-400">VERSION</label>
+                                        <input type="text" value="1.0.0" class="mt-1 w-full bg-slate-800 border border-slate-600 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="text-xs font-semibold tracking-wider text-emerald-400">CATEGORY</label>
+                                        <select class="mt-1 w-full bg-slate-800 border border-slate-600 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500">
+                                            <option>Social</option>
+                                            <option>Productivity</option>
+                                            <option>Games</option>
+                                            <option>Tools</option>
+                                            <option>Entertainment</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label class="text-xs font-semibold tracking-wider text-emerald-400">UPLOAD APK FILE</label>
+                                    <div class="mt-1 border border-dashed border-slate-600 hover:border-emerald-600 transition-colors rounded-3xl p-8 text-center cursor-pointer" onclick="simulateUpload(this)">
+                                        <i class="fa-solid fa-cloud-upload-alt text-3xl text-emerald-400 mb-2"></i>
+                                        <div class="text-sm font-medium">Drop your APK here or click to browse</div>
+                                        <div class="text-[10px] text-slate-500 mt-1">Maximum size: 2GB • .apk files only</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="px-6 py-5 bg-slate-950 flex gap-3">
+                            <button onclick="event.target.closest('.fixed').remove()" class="flex-1 py-3 rounded-2xl border border-slate-600 text-sm font-medium hover:bg-slate-800 transition-colors">Cancel</button>
+                            <button onclick="submitAPK(this)" class="flex-1 py-3 bg-emerald-500 hover:bg-emerald-600 transition-colors rounded-2xl text-sm font-semibold">Submit for Review</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+
+        function simulateUpload(element) {
+            element.innerHTML = `
+                <div class="flex flex-col items-center">
+                    <i class="fa-solid fa-check-circle text-emerald-400 text-3xl mb-1"></i>
+                    <div class="font-medium text-emerald-400">my-app-v1.0.apk selected</div>
+                    <div class="text-xs text-slate-400">124.7 MB • Ready to upload</div>
+                </div>
+            `;
+            element.onclick = null;
+        }
+
+        function submitAPK(btn) {
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Submitting...`;
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.closest('.fixed').remove();
+                showToast("Thank you! Your APK has been submitted for review.", "success");
+                
+                setTimeout(() => {
+                    showToast("Our team usually reviews submissions within 24 hours.", "info");
+                }, 2200);
+            }, 1600);
+        }
+
+        function showProfileModal() {
+            const html = `
+                <div class="fixed inset-0 bg-black/70 flex items-center justify-center z-[100] p-4" onclick="this.remove()">
+                    <div onclick="event.stopImmediatePropagation()" class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-xs modal p-6">
+                        <div class="flex items-center gap-x-4">
+                            <img src="https://i.pravatar.cc/48?img=12" class="w-14 h-14 rounded-2xl ring-2 ring-emerald-500/30" alt="">
+                            <div>
+                                <div class="font-bold text-xl">Nadan</div>
+                                <div class="text-emerald-400 text-sm">Pro Member • Since 2024</div>
+                            </div>
+                        </div>
+                        
+                        <div class="my-6 border-t border-slate-700"></div>
+                        
+                        <div class="space-y-1 text-sm">
+                            <div class="flex justify-between py-2 px-1"><span class="text-slate-400">Apps Downloaded</span> <span class="font-semibold">142</span></div>
+                            <div class="flex justify-between py-2 px-1"><span class="text-slate-400">APKs Submitted</span> <span class="font-semibold">7</span></div>
+                            <div class="flex justify-between py-2 px-1"><span class="text-slate-400">Total Downloads</span> <span class="font-semibold">89.4k</span></div>
+                        </div>
+                        
+                        <div class="mt-6">
+                            <button onclick="event.target.closest('.fixed').remove(); showToast('Logged out successfully', 'info')" class="w-full py-3 text-sm border border-slate-600 hover:bg-red-900/10 hover:text-red-400 hover:border-red-900/50 transition-colors rounded-2xl">Sign Out</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+
+        function toggleMobileMenu() {
+            const nav = document.createElement('div');
+            nav.className = `fixed inset-0 bg-black/70 z-[200] md:hidden`;
+            nav.innerHTML = `
+                <div class="bg-slate-900 w-64 h-full p-6" onclick="event.stopImmediatePropagation()">
+                    <div class="flex justify-between items-center mb-8">
+                        <div class="flex items-center gap-x-2">
+                            <div class="w-9 h-9 apk-gradient rounded-2xl flex items-center justify-center">
+                                <i class="fa-solid fa-mobile-alt text-white"></i>
+                            </div>
+                            <span class="logo-font text-2xl font-bold">APK<span class="text-emerald-400">Vault</span></span>
+                        </div>
+                        <button class="text-3xl text-slate-300" onclick="this.closest('.fixed').remove()">×</button>
+                    </div>
+                    
+                    <div class="space-y-1 text-lg">
+                        <a href="#" onclick="document.getElementById('apps-section').scrollIntoView({behavior:'smooth'}); this.closest('.fixed').remove()" class="block py-3 px-3 hover:bg-slate-800 rounded-2xl">Browse Apps</a>
+                        <a href="#" onclick="showCategories(); this.closest('.fixed').remove()" class="block py-3 px-3 hover:bg-slate-800 rounded-2xl">Categories</a>
+                        <a href="#" onclick="showUploadModal(); this.closest('.fixed').remove()" class="block py-3 px-3 hover:bg-slate-800 rounded-2xl">Submit APK</a>
+                    </div>
+                    
+                    <div class="mt-auto pt-8 border-t border-slate-700 text-xs text-slate-400">
+                        APKVault v2.4.1 • Demo
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(nav);
+        }
+
+        // Initialize the website
+        window.onload = function() {
+            init();
+            
+            // Bonus: Make pressing "?" show categories
+            document.addEventListener('keypress', function(e) {
+                if (e.key === "?") {
+                    showCategories();
+                }
+            });
+            
+            // Demo tip (optional)
+            console.log('%c[APKVault] Demo website ready. All APK downloads are simulated.', 'color:#64748b');
+        }
+    </script>
+</body>
+</html>
